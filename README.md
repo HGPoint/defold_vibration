@@ -214,7 +214,7 @@ ios = {
     mode = "auto",
     style = "medium",
     notification = "success",
-    repeat = false,
+    ["repeat"] = false,
     events = { ... },
     ahap_json = nil,
 }
@@ -269,13 +269,15 @@ local ok, reason = vibrate.trigger({
     ios = {
         mode = "core_haptics",
         ahap_json = ahap,
-        repeat = false,
+        ["repeat"] = false,
     },
 })
 ```
 
-`ios.events` and `ios.ahap_json` are mutually exclusive. Custom events, AHAP,
-and repeat require Core Haptics and supporting hardware. Semantic feedback uses
+`ios.events` and `ios.ahap_json` are mutually exclusive. To loop a pattern
+until `vibrate.cancel()`, set `ios["repeat"]` to `true`. The brackets are
+required because `repeat` is a Lua keyword. Custom events, AHAP,
+and looping require Core Haptics and supporting hardware. Semantic feedback uses
 UIKit where available, while the legacy system vibration is the final fallback.
 UIKit one-shot feedback cannot be cancelled after emission.
 
@@ -338,7 +340,7 @@ Returns a table with these fields:
 | `cancel` | boolean | Active effects can be cancelled. |
 | `predefined` | boolean | Platform predefined effects are available. |
 | `composition` | boolean | Primitive composition is available. |
-| `repeat` | boolean | Repeating effects are available. |
+| `repeat` | boolean | Read `caps["repeat"]` to check whether repeating effects are available. |
 | `core_haptics` | boolean | iOS Core Haptics is available. |
 | `user_activation_required` | boolean | The runtime requires user activation, normally Web. |
 
