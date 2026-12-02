@@ -60,7 +60,7 @@ user settings can still suppress physical feedback.
 
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `duration_ms` | integer | `1000` | One-shot duration, from 0 to 3,600,000 ms. |
+| `duration_ms` | integer | `1000` for a plain one-shot | One-shot duration, from 0 to 3,600,000 ms. Overrides the pulse duration of an Android predefined-effect fallback. |
 | `intensity` | number | `1.0` | Intensity from 0 to 1. Platforms without amplitude control approximate or ignore it. |
 | `sharpness` | number | `0.5` | Sharpness from 0 to 1. Primarily used by iOS Core Haptics. |
 | `fallback` | boolean | `false` | Permit a less capable effect when the requested effect is unavailable. |
@@ -202,6 +202,11 @@ Android feature availability depends on the OS and vibrator hardware:
 When `fallback = true`, unsupported advanced requests may be approximated by
 the Android backend or reduced to a one-shot effect. Exact tactile output
 varies by manufacturer.
+
+On Android versions below API 29, a predefined effect with `fallback = true`
+uses the first pulse of its preset. For example, `impact_light`,
+`impact_medium`, and `impact_heavy` request 20, 35, and 50 ms respectively.
+An explicit `duration_ms` overrides that pulse. A value of 0 cancels it.
 
 With `fallback = false`, Android returns `unsupported` when the selected mode
 cannot represent an explicitly requested common intensity or sharpness instead
