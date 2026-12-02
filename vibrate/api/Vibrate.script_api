@@ -114,7 +114,8 @@
                   desc: Notification type; `success`, `warning`, or `error`.
                 - name: repeat
                   type: boolean
-                  desc: Repeat a Core Haptics pattern until `vibrate.cancel()`.
+                  desc: Set `ios["repeat"]` to true to loop a Core Haptics pattern
+                        until `vibrate.cancel()`.
                 - name: events
                   type: table
                   desc: Core Haptics event array. Each event accepts `type`
@@ -186,4 +187,5 @@
           type: table
           desc: A table containing `platform`, `supported`, `pattern`, `intensity`,
                 `sharpness`, `cancel`, `predefined`, `composition`, `repeat`,
-                `core_haptics`, and `user_activation_required`.
+                `core_haptics`, and `user_activation_required`. Read the loop
+                capability as `capabilities["repeat"]`.
