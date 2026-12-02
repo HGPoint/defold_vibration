@@ -28,58 +28,6 @@ static VibrateResult WebResult(int result)
     }
 }
 
-static void BuildPresetPattern(int preset, std::vector<uint32_t>* pattern)
-{
-    switch (preset)
-    {
-        case VIBRATE_PRESET_SELECTION:
-        case VIBRATE_PRESET_TICK:
-            pattern->push_back(10);
-            break;
-        case VIBRATE_PRESET_IMPACT_LIGHT:
-        case VIBRATE_PRESET_CLICK:
-            pattern->push_back(20);
-            break;
-        case VIBRATE_PRESET_IMPACT_MEDIUM:
-            pattern->push_back(35);
-            break;
-        case VIBRATE_PRESET_IMPACT_HEAVY:
-        case VIBRATE_PRESET_HEAVY_CLICK:
-            pattern->push_back(50);
-            break;
-        case VIBRATE_PRESET_IMPACT_SOFT:
-            pattern->push_back(25);
-            break;
-        case VIBRATE_PRESET_IMPACT_RIGID:
-            pattern->push_back(40);
-            break;
-        case VIBRATE_PRESET_SUCCESS:
-            pattern->push_back(20);
-            pattern->push_back(50);
-            pattern->push_back(35);
-            break;
-        case VIBRATE_PRESET_WARNING:
-            pattern->push_back(30);
-            pattern->push_back(40);
-            pattern->push_back(30);
-            break;
-        case VIBRATE_PRESET_ERROR:
-            pattern->push_back(40);
-            pattern->push_back(30);
-            pattern->push_back(40);
-            pattern->push_back(30);
-            pattern->push_back(60);
-            break;
-        case VIBRATE_PRESET_DOUBLE_CLICK:
-            pattern->push_back(20);
-            pattern->push_back(40);
-            pattern->push_back(20);
-            break;
-        default:
-            break;
-    }
-}
-
 static bool BuildWebPattern(const VibrateOptions& options, std::vector<uint32_t>* pattern)
 {
     if (!options.m_Fallback &&
@@ -115,7 +63,7 @@ static bool BuildWebPattern(const VibrateOptions& options, std::vector<uint32_t>
         if (!options.m_Fallback)
             return false;
 
-        BuildPresetPattern(options.m_Preset, pattern);
+        *pattern = VibrateGetPresetTimings(options.m_Preset);
         return !pattern->empty();
     }
 

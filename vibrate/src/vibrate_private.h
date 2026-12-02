@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
@@ -31,7 +32,32 @@ enum VibratePreset
     VIBRATE_PRESET_DOUBLE_CLICK,
     VIBRATE_PRESET_TICK,
     VIBRATE_PRESET_HEAVY_CLICK,
+    VIBRATE_PRESET_COUNT,
 };
+
+inline std::initializer_list<uint32_t> VibrateGetPresetTimings(int preset)
+{
+    static const std::initializer_list<uint32_t> timings[] = {
+        {},                   // default
+        {10},                 // selection
+        {20},                 // impact_light
+        {35},                 // impact_medium
+        {50},                 // impact_heavy
+        {25},                 // impact_soft
+        {40},                 // impact_rigid
+        {20, 50, 35},         // success
+        {30, 40, 30},         // warning
+        {40, 30, 40, 30, 60}, // error
+        {20},                 // click
+        {20, 40, 20},         // double_click
+        {10},                 // tick
+        {50},                 // heavy_click
+    };
+    static_assert(sizeof(timings) / sizeof(timings[0]) == VIBRATE_PRESET_COUNT, "Missing preset timings");
+    if (preset < 0 || preset >= VIBRATE_PRESET_COUNT)
+        return {};
+    return timings[preset];
+}
 
 enum VibrateAndroidMode
 {

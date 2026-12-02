@@ -136,12 +136,23 @@ namespace
         return UnitFloatToAmplitude(options.m_Intensity);
     }
 
-    static int ResolvePredefinedEffect(const VibrateOptions& options)
+    static int ResolvePredefinedPreset(const VibrateOptions& options)
     {
-        if (options.m_AndroidMode == VIBRATE_ANDROID_MODE_PREDEFINED || options.m_HasAndroidEffect)
-            return options.m_AndroidEffect;
+        if (options.m_AndroidMode != VIBRATE_ANDROID_MODE_PREDEFINED && !options.m_HasAndroidEffect)
+            return options.m_Preset;
 
-        switch (options.m_Preset)
+        switch (options.m_AndroidEffect)
+        {
+            case VIBRATE_ANDROID_EFFECT_TICK:         return VIBRATE_PRESET_TICK;
+            case VIBRATE_ANDROID_EFFECT_DOUBLE_CLICK: return VIBRATE_PRESET_DOUBLE_CLICK;
+            case VIBRATE_ANDROID_EFFECT_HEAVY_CLICK:  return VIBRATE_PRESET_HEAVY_CLICK;
+            default:                                  return VIBRATE_PRESET_CLICK;
+        }
+    }
+
+    static int ResolvePredefinedEffect(int preset)
+    {
+        switch (preset)
         {
             case VIBRATE_PRESET_SELECTION:
             case VIBRATE_PRESET_IMPACT_LIGHT:
@@ -357,14 +368,18 @@ namespace
         if (!activity)
             return VIBRATE_RESULT_PLATFORM_ERROR;
 
+        const int preset = ResolvePredefinedPreset(options);
+        const auto timings = VibrateGetPresetTimings(preset);
+        // Before API 29 the Java backend can approximate a predefined effect with one pulse.
+        const uint32_t duration = options.m_HasDuration || timings.size() == 0 ? options.m_DurationMs : *timings.begin();
         const jint result = env->CallStaticIntMethod(
             g_Bindings.m_Class,
             g_Bindings.m_TriggerPredefined,
             activity,
-            (jint)ResolvePredefinedEffect(options),
+            (jint)ResolvePredefinedEffect(preset),
             (jint)options.m_AndroidUsage,
             (jboolean)options.m_Fallback,
-            (jlong)options.m_DurationMs,
+            (jlong)duration,
             (jint)ResolveAmplitude(options));
         if (ClearJavaException(env, "triggering Android predefined vibration"))
             return VIBRATE_RESULT_PLATFORM_ERROR;
