@@ -21,6 +21,8 @@
             - name: duration_ms
               type: number
               desc: Fallback one-shot duration in integer milliseconds, from 0 to 3600000.
+                    On Android below API 29, predefined effects with fallback enabled
+                    use the preset's first pulse duration when this field is omitted.
 
             - name: intensity
               type: number
